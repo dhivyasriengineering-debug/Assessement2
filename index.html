@@ -197,7 +197,7 @@ function renderTasks() {
   });
 
   document.getElementById("counter").innerText =
-    "Remaining Tasks: " + tasks.filter(function(t){return ! t.compeleted;}).length;
+    "Remaining Tasks: " + tasks.filter(function(t){return ! t.completed;}).length;
 }
 
 function addTask() {
