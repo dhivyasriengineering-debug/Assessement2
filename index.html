@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+
+
+<head>
+  
+  <title>To-Do List App</title>
+</head>
+<body>
+
+<div class="container">
+  <h1>To-Do List</h1>
+
+  <div class="input-section">
+    <input type="text" id="taskInput" placeholder="Enter task...">
+    <button  id="addButton" onclick="addTask()">Add</button>
+  </div>
+
+  <p id="error"></p>
+
+  
+  <div class="filters">
+    <button onclick="setFilter('all')">All</button>
+    <button onclick="setFilter('active')">Active</button>
+    <button onclick="setFilter('completed')">Completed</button>
+  </div>
+  
+
+  <ul id="taskList"></ul>
+
+  <h3 id="counter"></h3>
+</div>
+
+</html>
+</body>
+<style>
+body {
+  font-family: Arial;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  display: flex;
+  justify-content: center;
+  margin-top: 50px;
+  color: white;
+}
+
+.container {
+  background: white;
+  color: black;
+  padding: 20px;
+  width: 350px;
+  border-radius: 15px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+h1 {
+  text-align: center;
+}
+
+.input-section {
+  display: flex;
+  gap: 10px;
+}
+
+input {
+  flex: 1;
+  padding: 8px;
+}
+
+button {
+  padding: 8px 12px;
+  cursor: pointer;
+  border: none;
+  border-radius: 5px;
+}
+#addButton{
+  background-color: green;
+  color: white;
+}
+#addButton:hover{
+  background-color: darkgreen;
+  
+}
+.filters {
+  margin-top: 10px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.filters button {
+  background: blue;
+  color: white;
+}
+
+.filters button:hover {
+  background: darkblue;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+li {
+  background: #eee;
+  margin-top: 10px;
+  padding: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: 8px;
+  animation: fadeIn 0.3s ease;
+}
+
+li.completed span {
+  text-decoration: line-through;
+  color: gray;
+}
+
+.delete-btn {
+  background: red;
+  color: white;
+}
+.delete-btn:hover {
+  background:darkred ;
+}
+
+#error {
+  color: red;
+}
+
+/* Animation */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+</style>
+
+<script>
+  let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+let filter = "all";
+
+function saveTasks() {
+  localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+function setFilter(type) {
+  filter = type;
+  renderTasks();
+}
+
+function renderTasks() {
+  const taskList = document.getElementById("taskList");
+  taskList.innerHTML = "";
+
+  let remaining = 0;
+
+  let filteredTasks = tasks.filter(function(task) {
+    if (filter === "active") return !task.completed;
+    if (filter === "completed") return task.completed;
+    return true;
+  });
+
+  filteredTasks.forEach(function(task, index) 
+  {
+    const realIndex = tasks.indexOf(task);
+
+    const li = document.createElement("li");
+
+    if (task.completed) {
+      li.classList.add("completed");
+    } else {
+      remaining++;
+    }
+  
+
+    const span = document.createElement("span");
+    span.innerText = task.text;
+
+    span.onclick = function() {
+      tasks[realIndex].completed = !tasks[realIndex].completed;
+      saveTasks();
+      renderTasks();
+    };
+
+    const deleteBtn = document.createElement("button");
+    deleteBtn.innerText = "Delete";
+    deleteBtn.className = "delete-btn";
+
+    deleteBtn.onclick = function() {
+      tasks.splice(realIndex, 1);
+      saveTasks();
+      renderTasks();
+    };
+
+    li.appendChild(span);
+    li.appendChild(deleteBtn);
+    taskList.appendChild(li);
+  });
+
+  document.getElementById("counter").innerText =
+    "Remaining Tasks: " + tasks.filter(function(t){return ! t.compeleted;}).length;
+}
+
+function addTask() {
+  const input = document.getElementById("taskInput");
+  const error = document.getElementById("error");
+
+  if (input.value.trim() === "") {
+    error.innerText = "Task empty cannot be enter!";
+    return;
+  }
+input.addEventListener("input", function
+ ()  {
+  if (input.value.trim() !== "") {
+    button.style.backgroundColor = "green";
+  } else {
+    button.style.backgroundColor = "gray";
+  }
+});
+  error.innerText = "";
+
+  tasks.push({
+    text: input.value,
+    completed: false
+  });
+
+  input.value = "";
+  saveTasks();
+  renderTasks();
+}
+const input = document.getElementById("taskInput");
+const button = document.getElementById("addButton");
+
+
+renderTasks();
+</script>
