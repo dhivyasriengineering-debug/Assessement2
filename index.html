@@ -24,7 +24,13 @@
     <button onclick="setFilter('completed')">Completed</button>
   </div>
   
-
+<div id="confirmBox" style="display:none;">
+  <div class="popup">
+    <p>Are you sure you want to delete?</p>
+    <button onclick="confirmDelete()">Yes</button>
+    <button onclick="cancelDelete()">No</button>
+  </div>
+</div>
   <ul id="taskList"></ul>
 
   <h3 id="counter"></h3>
@@ -78,6 +84,29 @@ button {
 #addButton:hover{
   background-color: darkgreen;
   
+}
+  #confirmBox {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.popup {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.popup button {
+  margin: 10px;
+  padding: 8px 15px;
 }
 .filters {
   margin-top: 10px;
@@ -137,6 +166,7 @@ li.completed span {
 <script>
   let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
 let filter = "all";
+let deleteIndex = null; // ✅ GLOBAL
 
 function saveTasks() {
   localStorage.setItem("tasks", JSON.stringify(tasks));
@@ -151,26 +181,20 @@ function renderTasks() {
   const taskList = document.getElementById("taskList");
   taskList.innerHTML = "";
 
-  let remaining = 0;
-
   let filteredTasks = tasks.filter(function(task) {
     if (filter === "active") return !task.completed;
     if (filter === "completed") return task.completed;
     return true;
   });
 
-  filteredTasks.forEach(function(task, index) 
-  {
+  filteredTasks.forEach(function(task) {
     const realIndex = tasks.indexOf(task);
 
     const li = document.createElement("li");
 
     if (task.completed) {
       li.classList.add("completed");
-    } else {
-      remaining++;
     }
-  
 
     const span = document.createElement("span");
     span.innerText = task.text;
@@ -186,9 +210,8 @@ function renderTasks() {
     deleteBtn.className = "delete-btn";
 
     deleteBtn.onclick = function() {
-      tasks.splice(realIndex, 1);
-      saveTasks();
-      renderTasks();
+      deleteIndex = realIndex;
+      document.getElementById("confirmBox").style.display = "flex";
     };
 
     li.appendChild(span);
@@ -197,25 +220,38 @@ function renderTasks() {
   });
 
   document.getElementById("counter").innerText =
-    "Remaining Tasks: " + tasks.filter(function(t){return ! t.completed;}).length;
+    "Remaining Tasks: " + tasks.filter(t => !t.completed).length;
 }
 
+function confirmDelete() {
+  if (deleteIndex !== null) {
+    tasks.splice(deleteIndex, 1);
+    saveTasks();
+    renderTasks();
+  }
+  deleteIndex = null;
+  document.getElementById("confirmBox").style.display = "none";
+}
+
+function cancelDelete() {
+  deleteIndex = null;
+  document.getElementById("confirmBox").style.display = "none";
+}
+
+document.getElementById("taskInput").addEventListener("keypress", function(e) {
+  if (e.key === "Enter") {
+    addTask();
+  }
+});
 function addTask() {
   const input = document.getElementById("taskInput");
   const error = document.getElementById("error");
 
   if (input.value.trim() === "") {
-    error.innerText = "Task empty cannot be enter!";
+    error.innerText = "Task cannot be empty!";
     return;
   }
-input.addEventListener("input", function
- ()  {
-  if (input.value.trim() !== "") {
-    button.style.backgroundColor = "green";
-  } else {
-    button.style.backgroundColor = "gray";
-  }
-});
+
   error.innerText = "";
 
   tasks.push({
@@ -227,9 +263,6 @@ input.addEventListener("input", function
   saveTasks();
   renderTasks();
 }
-const input = document.getElementById("taskInput");
-const button = document.getElementById("addButton");
-
 
 renderTasks();
 </script>
